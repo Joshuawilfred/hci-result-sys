@@ -5,7 +5,7 @@ export const student = {
   programme: "BSc Computer Science",
   year: 1,
   email: "mr.joshuawilfred@gmail.com",
-  phone: "+255 7XX XXX XXX",
+  phone: "+255 748 866 448",
   intake: "October 2025",
   status: "Active",
 };
@@ -19,6 +19,7 @@ export interface Course {
   total: number;
   grade: string;
   points: number;
+  lecturer?: string;
 }
 
 export interface Semester {
@@ -49,7 +50,7 @@ export const semesters: Semester[] = [
     gpa: 3.79,
     totalCredits: 24,
     courses: [
-      { code: "CYU 07104", name: "Human-Computer Interaction", credits: 4, ca: 28, exam: 48, total: 76, grade: "B+", points: 3.5 },
+      { code: "CYU 07104", name: "Human-Computer Interaction", credits: 4, ca: 28, exam: 48, total: 76, grade: "B+", points: 3.5, lecturer: "Mr. G. Swai" },
       { code: "CYU 07102", name: "Discrete Mathematics", credits: 4, ca: 35, exam: 52, total: 87, grade: "A", points: 5.0 },
       { code: "CYU 07101", name: "Principles of Programming", credits: 4, ca: 30, exam: 46, total: 76, grade: "B+", points: 3.5 },
       { code: "CYU 07106", name: "Development Perspectives", credits: 4, ca: 38, exam: 50, total: 88, grade: "A", points: 5.0 },

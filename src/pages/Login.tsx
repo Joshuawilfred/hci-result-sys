@@ -30,10 +30,10 @@ export default function Login() {
       >
         <div className="flex flex-col items-center mb-7">
           <div
-            className="w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-4"
+            className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
             style={{ backgroundColor: "var(--purple-mid)" }}
           >
-            🎓
+            <img src="/logo.png" alt="IAA Logo" className="w-10 h-10 object-contain" />
           </div>
           <h1 className="text-xl font-bold" style={{ color: "var(--text-dark)" }}>
             Student Portal

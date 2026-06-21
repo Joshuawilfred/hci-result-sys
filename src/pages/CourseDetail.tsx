@@ -47,7 +47,7 @@ export default function CourseDetail() {
             {course.name}
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-light)" }}>
-            {course.code} &nbsp;•&nbsp; {course.credits} Credits &nbsp;•&nbsp; Mr. H. Hiza
+            {course.code} &nbsp;•&nbsp; {course.credits} Credits &nbsp;•&nbsp; {course.lecturer ?? "Mr. H. Hiza"}
           </p>
         </div>
         <GradeBadge grade={course.grade} size="lg" />

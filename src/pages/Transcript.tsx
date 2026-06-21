@@ -1,4 +1,6 @@
 import { useState } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import GradeBadge from "../components/GradeBadge";
 import { student, semesters, cumulativeStats } from "../data/student";
 
@@ -6,6 +8,112 @@ export default function Transcript() {
   const [toastVisible, setToastVisible] = useState(false);
 
   function handleDownload() {
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const purple = [74, 47, 120] as [number, number, number];
+    const green = [56, 161, 105] as [number, number, number];
+    const lightPurple = [240, 236, 250] as [number, number, number];
+
+    // Header banner
+    doc.setFillColor(...purple);
+    doc.rect(0, 0, 210, 28, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Academic Transcript", 14, 12);
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Institute of Accountancy Arusha (IAA)", 14, 19);
+    doc.text(`Generated: ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`, 14, 24);
+
+    // Student info block
+    doc.setFillColor(...lightPurple);
+    doc.roundedRect(14, 33, 182, 22, 2, 2, "F");
+    doc.setTextColor(80, 70, 100);
+    doc.setFontSize(7.5);
+    doc.setFont("helvetica", "bold");
+    const infoItems = [
+      { label: "Name", value: student.name },
+      { label: "Reg No", value: student.regNo },
+      { label: "Programme", value: student.programme },
+      { label: "Status", value: student.status },
+    ];
+    infoItems.forEach((item, i) => {
+      const x = 18 + i * 46;
+      doc.setTextColor(130, 110, 160);
+      doc.text(item.label.toUpperCase(), x, 40);
+      doc.setTextColor(40, 30, 60);
+      doc.setFont("helvetica", "bold");
+      doc.text(item.value, x, 46);
+      doc.setFont("helvetica", "normal");
+    });
+
+    let y = 62;
+
+    // Semester tables
+    for (const sem of semesters) {
+      // Semester header bar
+      doc.setFillColor(...purple);
+      doc.roundedRect(14, y, 182, 9, 1.5, 1.5, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text(sem.name, 18, y + 6);
+      doc.text(`GPA ${sem.gpa.toFixed(2)}`, 178, y + 6, { align: "right" });
+      y += 11;
+
+      autoTable(doc, {
+        startY: y,
+        margin: { left: 14, right: 14 },
+        head: [["Course", "Credits", "CA", "Exam", "Total", "Grade"]],
+        body: sem.courses.map((c) => [c.name, c.credits, c.ca, c.exam, c.total, c.grade]),
+        styles: { fontSize: 8, cellPadding: 2.5, textColor: [40, 30, 60] },
+        headStyles: { fillColor: lightPurple, textColor: [80, 70, 100], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 245, 255] },
+        columnStyles: {
+          0: { cellWidth: 80 },
+          1: { halign: "center" },
+          2: { halign: "center" },
+          3: { halign: "center" },
+          4: { halign: "center", fontStyle: "bold" },
+          5: { halign: "center", fontStyle: "bold" },
+        },
+      });
+
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
+    }
+
+    // Cumulative summary
+    doc.setFillColor(...lightPurple);
+    doc.roundedRect(14, y, 182, 8, 1.5, 1.5, "F");
+    doc.setTextColor(...purple);
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text("Cumulative Summary", 18, y + 5.5);
+    y += 12;
+
+    const stats = [
+      { label: "CGPA", value: cumulativeStats.cgpa.toFixed(2) },
+      { label: "Total Credits", value: String(cumulativeStats.totalCredits) },
+      { label: "Courses", value: String(cumulativeStats.totalCourses) },
+      { label: "Classification", value: cumulativeStats.classification },
+    ];
+    const boxW = 42;
+    stats.forEach((s, i) => {
+      const x = 14 + i * (boxW + 2.67);
+      doc.setFillColor(...lightPurple);
+      doc.roundedRect(x, y, boxW, 18, 2, 2, "F");
+      doc.setTextColor(...green);
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text(s.value, x + boxW / 2, y + 9, { align: "center" });
+      doc.setTextColor(130, 110, 160);
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "normal");
+      doc.text(s.label, x + boxW / 2, y + 14, { align: "center" });
+    });
+
+    doc.save(`Transcript_${student.regNo}.pdf`);
+
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 3000);
   }
