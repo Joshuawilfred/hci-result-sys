@@ -16,7 +16,7 @@ export function useAuth() {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(getStored);
 
   function login(studentId: string, password: string): boolean {
-    if (studentId === "BCS-02-0109-2025" && password === "Josh@123") {
+    if (studentId === "BCS-02-0109-2025" && password === "Test@123") {
       localStorage.setItem(AUTH_KEY, JSON.stringify({ loggedIn: true }));
       setIsLoggedIn(true);
       return true;
